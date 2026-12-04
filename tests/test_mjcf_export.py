@@ -243,14 +243,14 @@ class MJCFExportPatchTests(unittest.TestCase):
     def test_report_contains_release_identity(self):
         report = preflight.inspect_mjcf_design(Design([self.servo], []))
         self.assertTrue(report["passed"], report["errors"])
-        self.assertEqual(report["plugin_version"], "1.2.0")
+        self.assertEqual(report["plugin_version"], "1.2.1")
         self.assertEqual(report["active_dof_count"], 0)
         self.assertIn("exported model is rigid", " ".join(report["warnings"]))
 
     def test_fusion_manifest_matches_python_release_identity(self):
         manifest_path = REPOSITORY_ROOT / "Add-IN" / "ACDC4Robot" / "ACDC4Robot.manifest"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "1.2.0")
+        self.assertEqual(manifest["version"], "1.2.1")
         self.assertEqual(manifest["type"], "addin")
         self.assertEqual(manifest["supportedOS"], "windows|mac")
 

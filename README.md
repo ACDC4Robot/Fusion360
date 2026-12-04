@@ -31,9 +31,11 @@ provides reusable Fusion 360 robot models for design, simulation, and learning.
 
 ### Current update
 
-- **ACDC4Robot v1.2.0 is the current supported GitHub release.** Download the
+- **ACDC4Robot v1.2.1 is the current supported GitHub release.** Download the
   installable add-in and checksum from the
-  [v1.2.0 release page](https://github.com/ACDC4Robot/Fusion360/releases/tag/v1.2.0).
+  [v1.2.1 release page](https://github.com/ACDC4Robot/Fusion360/releases/tag/v1.2.1).
+- v1.2.1 updates **Browse Robot Library** to open the homepage with all 33
+  models, previews, and Fusion downloads. [RobotLibrary](https://github.com/ACDC4Robot/RobotLibrary)
 - v1.2.0 adds Simplified Chinese UI localization and a **Browse Robot Library**
   link in the export dialog. See the [changelog](CHANGELOG.md) for release
   details, validation, and attribution.
@@ -93,8 +95,8 @@ App Store package, or manually from source.
 
 ### GitHub release (recommended)
 
-Download `ACDC4Robot-1.2.0.zip` and `ACDC4Robot-1.2.0.zip.sha256` from the
-[v1.2.0 GitHub release](https://github.com/ACDC4Robot/Fusion360/releases/tag/v1.2.0).
+Download `ACDC4Robot-1.2.1.zip` and `ACDC4Robot-1.2.1.zip.sha256` from the
+[v1.2.1 GitHub release](https://github.com/ACDC4Robot/Fusion360/releases/tag/v1.2.1).
 Keep both downloads in the same folder. After verifying the checksum, unzip
 the archive and copy the single top-level `ACDC4Robot` folder into Fusion's
 Add-Ins directory.
@@ -102,14 +104,14 @@ Add-Ins directory.
 On macOS or Linux, verify the archive against the checksum file.
 
 ```bash
-shasum -a 256 -c ACDC4Robot-1.2.0.zip.sha256
+shasum -a 256 -c ACDC4Robot-1.2.1.zip.sha256
 ```
 
 In Windows PowerShell, compare the hash to the value in the checksum file.
 
 ```powershell
-Get-FileHash .\ACDC4Robot-1.2.0.zip -Algorithm SHA256
-Get-Content .\ACDC4Robot-1.2.0.zip.sha256
+Get-FileHash .\ACDC4Robot-1.2.1.zip -Algorithm SHA256
+Get-Content .\ACDC4Robot-1.2.1.zip.sha256
 ```
 
 ### Autodesk App Store (legacy distribution)
@@ -144,7 +146,7 @@ If Fusion uses a customized location, use the path reported under
 `Preferences -> General -> API -> Default Path for Scripts and Add-Ins`.
 
 ### First Run
-Restart Fusion after installing or replacing the Add-In. The v1.2.0 manifest
+Restart Fusion after installing or replacing the Add-In. The v1.2.1 manifest
 enables `Run on Startup`. To start ACDC4Robot manually, press `Shift+S` or open
 `UTILITIES -> Add-Ins -> Scripts and Add-Ins`, find `ACDC4Robot` under
 `Add-Ins -> My Add-Ins`, and click `Run`.

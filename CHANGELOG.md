@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 - 2026-12-05
+
+### Fixed
+
+- **Browse Robot Library** in the Fusion export dialog now opens the
+  homepage with previews and Fusion downloads for all 33 models.
+  [RobotLibrary homepage](https://github.com/ACDC4Robot/RobotLibrary)
+
 ## 1.2.0 - 2026-12-05
 
 ### Added
