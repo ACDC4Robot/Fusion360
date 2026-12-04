@@ -13,7 +13,7 @@ ui = app.userInterface
 CMD_ID = f'{config.COMPANY_NAME}_{config.ADDIN_NAME}_ACDC4Robot'
 CMD_NAME = 'ACDC4Robot'
 CMD_Description = i18n.translate('command_description')
-ROBOT_LIBRARY_URL = 'https://github.com/ACDC4Robot/Fusion360/blob/main/RobotLibrary.md'
+ROBOT_LIBRARY_URL = 'https://github.com/ACDC4Robot/RobotLibrary'
 
 # Specify that the command will be promoted to the panel.
 IS_PROMOTED = True
