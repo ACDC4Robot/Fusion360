@@ -98,6 +98,7 @@ sys.modules.setdefault("adsk.fusion", adsk.fusion)
 
 from ACDC4Robot.core import math_operation, preflight, utils  # noqa: E402
 from ACDC4Robot.core.joint import Joint as ExportJoint  # noqa: E402
+from ACDC4Robot.core.link_discovery import discover_links  # noqa: E402
 
 
 class Collection:
@@ -272,6 +273,29 @@ class MJCFExportPatchTests(unittest.TestCase):
         self.assertTrue(report["passed"], report["errors"])
         self.assertEqual(report["active_dof_count"], 1)
         self.assertEqual(report["root_links"], ["XC330-M288-T:1"])
+
+    def test_hidden_reference_body_does_not_block_jointed_export(self):
+        reference = Occurrence("Reference:1")
+        reference.component.bRepBodies.item(0).isLightBulbOn = False
+        joint = Joint("servo_hinge", self.servo, self.link, 1)
+        design = Design([self.servo, self.link, reference], [joint])
+
+        report = preflight.inspect_mjcf_design(design)
+        self.assertTrue(report["passed"], report["errors"])
+        self.assertEqual(report["visible_link_count"], 2)
+        links, joints = discover_links(design.rootComponent)
+        self.assertEqual(links, [self.link, self.servo])
+        self.assertEqual(joints, [joint])
+
+    def test_jointless_discovery_uses_body_and_folder_visibility(self):
+        reference = Occurrence("Reference:1")
+        reference.component.isBodiesFolderLightBulbOn = False
+        mesh = Occurrence("MeshPart:1", mesh_only=True)
+        design = Design([self.servo, reference, mesh], [])
+
+        links, joints = discover_links(design.rootComponent)
+        self.assertEqual(links, [self.servo, mesh])
+        self.assertEqual(joints, [])
 
     def test_duplicate_joint_names_are_rejected(self):
         joints = [

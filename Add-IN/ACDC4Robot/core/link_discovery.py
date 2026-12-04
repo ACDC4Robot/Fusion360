@@ -44,6 +44,18 @@ def unique_joints(root):
     return result
 
 
+def has_visible_bodies(occurrence):
+    """Use the same geometry visibility for discovery, preflight and MJCF."""
+    if not occurrence.isLightBulbOn:
+        return False
+    component = occurrence.component
+    if not component.isBodiesFolderLightBulbOn:
+        return False
+    return any(body.isLightBulbOn for body in component.bRepBodies) or any(
+        body.isLightBulbOn for body in component.meshBodies
+    )
+
+
 def discover_links(root):
     joints = unique_joints(root)
     occurrences = items(root.allOccurrences)
@@ -58,8 +70,11 @@ def discover_links(root):
                 errors.append(f"Joint {joint.name} references hidden occurrence {occurrence.fullPathName}.")
             endpoints.setdefault(occurrence.fullPathName, occurrence)
     if not joints:
-        return [occ for occ in occurrences if occ.isLightBulbOn
-                and occ.childOccurrences.count == 0 and occ.component.bRepBodies.count], joints
+        links = [
+            occurrence for occurrence in occurrences
+            if has_visible_bodies(occurrence) and occurrence.childOccurrences.count == 0
+        ]
+        return links, joints
 
     roots = list(endpoints)
     for path in roots:
@@ -67,7 +82,7 @@ def discover_links(root):
             if path != other and path.startswith(other + '+'):
                 errors.append(f"Overlapping link subtrees {other} and {path}; move joint endpoints to non-overlapping link components.")
     for occurrence in occurrences:
-        if not occurrence.isLightBulbOn or not occurrence.component.bRepBodies.count:
+        if not has_visible_bodies(occurrence):
             continue
         path = occurrence.fullPathName
         owners = [owner for owner in roots if path == owner or path.startswith(owner + '+')]

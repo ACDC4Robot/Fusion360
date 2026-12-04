@@ -5,7 +5,12 @@ import unittest
 spec=importlib.util.spec_from_file_location('link_discovery',Path(__file__).resolve().parents[1]/'Add-IN/ACDC4Robot/core/link_discovery.py')
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 def occ(path,children=0,bodies=1,visible=True):
-    return NS(fullPathName=path,isLightBulbOn=visible,childOccurrences=NS(count=children),component=NS(bRepBodies=NS(count=bodies)))
+    component = NS(
+        isBodiesFolderLightBulbOn=True,
+        bRepBodies=[NS(isLightBulbOn=True) for _ in range(bodies)],
+        meshBodies=[],
+    )
+    return NS(fullPathName=path, isLightBulbOn=visible, childOccurrences=NS(count=children), component=component)
 class Joint:
     def __init__(self,name,a,b):self.name=name;self.occurrenceOne=a;self.occurrenceTwo=b
 class DiscoveryTests(unittest.TestCase):

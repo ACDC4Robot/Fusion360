@@ -1,15 +1,16 @@
 # MJCF export guide
 
-ACDC4Robot 1.1.1 exports a Fusion assembly as a structural MuJoCo model. The
+ACDC4Robot exports a Fusion assembly as a structural MuJoCo model. The
 Fusion document remains the authority for component occurrence transforms,
 physical properties, and supported joint kinematics.
 
 ## Assembly requirements
 
 - Use a flat occurrence structure. Nested occurrences fail preflight.
-- Every visible link must contain at least one body.
-- Exportable geometry must be a solid BRep body. Surface BRep and Fusion mesh
-  bodies are rejected before STL export.
+- Every exported link must contain visible solid BRep geometry. Visible
+  surface bodies and links containing only Fusion mesh bodies fail preflight.
+- Turn off reference bodies that should be excluded from the export. A joint
+  endpoint still needs visible exportable geometry.
 - Give every occurrence and joint a unique name.
 - Connect visible links as one tree using rigid, revolute, or slider joints.
 - Create joints between two component occurrences. A Fusion joint whose parent
@@ -63,7 +64,15 @@ Add those properties in a reviewed, application-specific MJCF layer. This
 separation prevents CAD export from silently asserting unmeasured actuator or
 contact behavior.
 
-## Verification performed for 1.1.1
+## Verification performed for 1.2.0
+
+Live Fusion 2707.1.23 checks on macOS exported a flat assembly with two
+occurrences of the same arm component and a hidden reference body. The output
+contained three uniquely named STL meshes and two hinges. MuJoCo 3.12.0
+compiled it as a two-DOF model. A separate nested fixture was rejected before
+the export wrote any files.
+
+## Earlier validation
 
 The v1.1.0 MJCF path was exercised in Fusion on macOS with a linked six-occurrence,
 one-revolute-joint assembly containing repeated pin and payload components. The

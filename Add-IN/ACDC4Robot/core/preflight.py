@@ -9,7 +9,7 @@ import json
 import os
 
 from . import utils
-from .link_discovery import unique_joints
+from .link_discovery import has_visible_bodies, unique_joints
 from .joint import Joint as ExportJoint
 from .. import i18n
 from ..version import __version__
@@ -48,10 +48,6 @@ def _collection_items(collection):
         return [collection[index] for index in range(len(collection))]
     except (TypeError, AttributeError) as exc:
         raise TypeError(f"Unsupported Fusion collection type: {type(collection)!r}") from exc
-
-
-def _has_visible_bodies(occurrence):
-    return occurrence.isLightBulbOn and utils.component_has_bodies(occurrence.component)
 
 
 def _visible_geometry_profile(component):
@@ -111,7 +107,7 @@ def inspect_mjcf_design(design):
     occurrences = [
         occurrence
         for occurrence in _collection_items(root.allOccurrences)
-        if _has_visible_bodies(occurrence)
+        if has_visible_bodies(occurrence)
     ]
     joints = unique_joints(root)
 

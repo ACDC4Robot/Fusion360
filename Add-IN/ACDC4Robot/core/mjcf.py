@@ -5,6 +5,7 @@
 
 import adsk, adsk.core, adsk.fusion
 from .link import Link
+from .link_discovery import has_visible_bodies, unique_joints
 from .joint import Joint
 import xml.etree.ElementTree as ET
 from xml.etree.ElementTree import Element
@@ -246,7 +247,6 @@ def get_mjcf(root_comp: adsk.fusion.Component, robot_name: str, dir: str) -> Ele
     parent_child_dict = {}
     all_occs = root_comp.allOccurrences
 
-    from .link_discovery import unique_joints
     joints = unique_joints(root_comp)
     for joint in joints:
         wrapped_joint = Joint(joint)
@@ -277,7 +277,7 @@ def get_mjcf(root_comp: adsk.fusion.Component, robot_name: str, dir: str) -> Ele
     
     # traverse all the occs for body elements
     for occ in all_occs:
-        if not occ.isLightBulbOn or not utils.component_has_bodies(occ.component):
+        if not has_visible_bodies(occ):
             continue
         asset_ele.append(get_mjcf_mesh(Link(occ)))
         if occ.fullPathName not in [item.fullPathName for sublist in parent_child_dict.values() for item in sublist]:

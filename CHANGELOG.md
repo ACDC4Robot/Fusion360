@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 - Unreleased
+## 1.2.0 - 2026-12-05
 
 ### Added
 
@@ -8,21 +8,52 @@
   [Fusion model catalog](RobotLibrary.md) in the default browser.
 - Simplified Chinese localization for the command panel, selection prompts,
   completion dialogs, actionable export errors, and the MJCF preflight summary.
-- Locale-aware option labels that always map back to stable technical values
-  such as `MJCF` and `MuJoCo` before export logic runs.
-- English fallback for unsupported Fusion UI languages and untranslated future
-  diagnostics.
-- Regression coverage for catalog parity, fallback behavior, option round trips,
-  localized dynamic diagnostics, and the localized MJCF preflight summary.
+- A [read-only Fusion diagnostic script](docs/JOINT_DIAGNOSTICS.md) that writes
+  a local JSON report of joint enumeration and occurrence context.
+- An optional [standalone CoACD tool](docs/COLLISION_MESHES.md) that processes
+  existing URDF mesh collisions into separate convex pieces in a new bundle.
+  It runs outside Fusion and preserves the original export.
 
-### Compatibility and attribution
+### Fixed
 
-This implementation ports the dependency-free localization design and tests
-contributed by MermaidFAR in pull request #14 onto the current exporter. It
-retains the version 1.1.1 fail-closed MJCF preflight, occurrence-preserving
-naming, actionable joint validation, and English machine-readable provenance
-report. Version 1.2.0 remains a development candidate until live Fusion testing
-is complete; version 1.1.1 remains the current supported GitHub release.
+- Discover links from joint endpoint occurrences and include their rigid
+  subtrees. Keep repeated component instances distinct, deduplicate repeated
+  references to the same joint, and reject overlapping or unowned visible
+  geometry before mesh export. Ignore hidden bodies when discovering links.
+- Stop export with a specific diagnostic when Fusion cannot enumerate standard
+  or as-built joints, including failures while reading the collection. Keep
+  the underlying error in Fusion Text Commands.
+- Align root-link inertials and the joints directly below the root with the
+  root visual origin in Fusion's world frame in both URDF writers.
+- Serialize finite URDF numbers in decimal notation without rounding away
+  small mass or inertia values. Reject non-finite values before writing URDF.
+- Reject duplicate emitted link or joint names before writing URDF, URDF+, or
+  SDF XML. Normalize spaces to underscores in exported names while retaining
+  occurrence instance and hierarchy suffixes.
+
+### Compatibility and validation
+
+- Localized option labels resolve to stable export values such as `MJCF` and
+  `MuJoCo`. Unsupported UI languages and untranslated messages fall back to
+  English. Machine-readable export reports remain in English.
+- MJCF preflight continues to reject nested assemblies. URDF and SDF link
+  discovery handles the supported rigid-subtree cases described in the
+  [nested assembly review](docs/PR17_REVIEW.md).
+- CI runs exporter and archive tests on Python 3.11 and 3.12, exercises native
+  CoACD, and checks both URDF writers' fixtures and a multi-piece collision
+  fixture with the [isolated Isaac Sim 6.2 asset importer](docs/ISAAC_IMPORT_VALIDATION.md).
+  The Isaac Sim checks validate asset conversion.
+- Live Autodesk Fusion 2707.1.23 checks on macOS covered flat MJCF with repeated
+  component instances and a hidden reference body, nested rigid-subtree URDF
+  geometry and inertials, and rejection of nested MJCF before writing files.
+  The flat MJCF compiled in MuJoCo 3.12.0. The export dialog's **Browse Robot
+  Library** link opened the catalog in the default browser.
+
+### Attribution
+
+Thanks to MermaidFAR for the localization design and tests in pull request #14,
+and NmDongQ for the link discovery and root inertial fixes in #17 and #20.
+The URDF compatibility changes in #19 build on the findings from #11.
 
 ## 1.1.1 - 2026-08-23
 

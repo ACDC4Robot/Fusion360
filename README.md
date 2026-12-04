@@ -20,9 +20,9 @@ a Fusion 360 Add-In that exports these descriptions directly from a robot CAD
 assembly.
 
 The Add-In exports URDF, SDFormat (SDF), and MJCF, and also exposes an
-experimental URDF+ option. Version 1.1.1 has its strongest current validation
-on the Fusion→MJCF→MuJoCo path. URDF, SDF, URDF+, and target-simulator behavior
-should be independently checked for the intended application.
+experimental URDF+ option. Version 1.2.0 validation covers flat MJCF export
+to MuJoCo and a nested rigid-subtree URDF fixture. Check the generated model
+in the intended simulator before use.
 
 The companion [ACDC4Robot RobotLibrary](https://github.com/ACDC4Robot/RobotLibrary)
 provides reusable Fusion 360 robot models for design, simulation, and learning.
@@ -31,22 +31,22 @@ provides reusable Fusion 360 robot models for design, simulation, and learning.
 
 ### Current update
 
-- **ACDC4Robot v1.1.1 is the current supported GitHub release.** Download the
-  installable plugin and checksum from the
-  [v1.1.1 release page](https://github.com/ACDC4Robot/Fusion360/releases/tag/v1.1.1).
-- **The `main` branch now contains the v1.2.0 development candidate**, adding
-  Simplified Chinese UI localization contributed through pull request #14.
-  It is available for live Fusion testing before its GitHub Release is cut.
+- **ACDC4Robot v1.2.0 is the current supported GitHub release.** Download the
+  installable add-in and checksum from the
+  [v1.2.0 release page](https://github.com/ACDC4Robot/Fusion360/releases/tag/v1.2.0).
+- v1.2.0 adds Simplified Chinese UI localization and a **Browse Robot Library**
+  link in the export dialog. See the [changelog](CHANGELOG.md) for release
+  details, validation, and attribution.
 - The Fusion→MJCF→MuJoCo path now preserves repeated occurrence identities,
   runs a fail-closed assembly preflight, records an export provenance report,
   and gives actionable errors for grounded endpoints, missing joint origins,
   unsupported joint types, disconnected assemblies, and unsupported geometry.
 - GitHub Releases are the canonical update channel. We do not currently plan
   an Autodesk App Store update, so the App Store build may be older.
-- Current `main` also fixes URDF root inertial/joint frames and preserves small
-  numeric values in decimal output. The class and legacy URDF writers are
-  checked with the [Isaac Sim 6.2 isolated asset importer](docs/ISAAC_IMPORT_VALIDATION.md);
-  this is asset-conversion validation, not a full physics or live Fusion test.
+- v1.2.0 fixes URDF root-link inertia and joint frames, preserves small numeric
+  values in decimal output, and improves rigid-subtree link discovery. The
+  class and legacy URDF writer fixtures were checked for asset conversion
+  with the [Isaac Sim 6.2 isolated asset importer](docs/ISAAC_IMPORT_VALIDATION.md).
 - Reusable robot designs are maintained separately in the
   [ACDC4Robot RobotLibrary](https://github.com/ACDC4Robot/RobotLibrary).
 
@@ -57,8 +57,6 @@ provides reusable Fusion 360 robot models for design, simulation, and learning.
   weakening the current MJCF validation contract;
 - investigate broader nested-assembly support after reproducible fixtures are
   available;
-- add an optional, reproducible collision-mesh workflow for contact-rich
-  applications while keeping visual and collision assets distinct;
 - continue improving documentation, examples, and community-contributed robot
   models through this repository and the RobotLibrary.
 
@@ -80,7 +78,7 @@ panel.
     - [URDF](http://wiki.ros.org/urdf/XML) (Unified Robotics Description Format)
     - [SDFormat](http://sdformat.org/spec) (Simulation Description Format) or SDF
     - [MJCF](https://mujoco.readthedocs.io/en/latest/XMLreference.html) (MuJoCo Format)
-    - URDF+ (experimental; not part of the v1.1.1 regression scope)
+    - URDF+ (experimental)
 - A companion [robot model library](https://github.com/ACDC4Robot/RobotLibrary)
   containing various robot types:
   - Robot Arm
@@ -95,25 +93,23 @@ App Store package, or manually from source.
 
 ### GitHub release (recommended)
 
-Download the current installable ZIP and checksum from
-[GitHub Releases](https://github.com/ACDC4Robot/Fusion360/releases). GitHub is
-the supported update channel and contains fixes that may not be present in the
-older Autodesk App Store package. For v1.1.1, download
-`ACDC4Robot-1.1.1.zip` and its `.sha256` file, verify the checksum, unzip it,
-and copy the resulting top-level `ACDC4Robot` folder into Fusion's Add-Ins
-directory. Do not copy the ZIP itself or create a doubly nested
-`ACDC4Robot/ACDC4Robot` directory.
+Download `ACDC4Robot-1.2.0.zip` and `ACDC4Robot-1.2.0.zip.sha256` from the
+[v1.2.0 GitHub release](https://github.com/ACDC4Robot/Fusion360/releases/tag/v1.2.0).
+Keep both downloads in the same folder. After verifying the checksum, unzip
+the archive and copy the single top-level `ACDC4Robot` folder into Fusion's
+Add-Ins directory.
 
-Verify the downloaded ZIP on macOS/Linux with:
+On macOS or Linux, verify the archive against the checksum file.
 
 ```bash
-shasum -a 256 ACDC4Robot-1.1.1.zip
+shasum -a 256 -c ACDC4Robot-1.2.0.zip.sha256
 ```
 
-On Windows PowerShell, use:
+In Windows PowerShell, compare the hash to the value in the checksum file.
 
 ```powershell
-Get-FileHash .\ACDC4Robot-1.1.1.zip -Algorithm SHA256
+Get-FileHash .\ACDC4Robot-1.2.0.zip -Algorithm SHA256
+Get-Content .\ACDC4Robot-1.2.0.zip.sha256
 ```
 
 ### Autodesk App Store (legacy distribution)
@@ -148,8 +144,8 @@ If Fusion uses a customized location, use the path reported under
 `Preferences -> General -> API -> Default Path for Scripts and Add-Ins`.
 
 ### First Run
-Restart Fusion after installing or replacing the Add-In. The v1.1.1 manifest
-enables `Run on Startup`; if ACDC4Robot is not running, press `Shift+S` or open
+Restart Fusion after installing or replacing the Add-In. The v1.2.0 manifest
+enables `Run on Startup`. To start ACDC4Robot manually, press `Shift+S` or open
 `UTILITIES -> Add-Ins -> Scripts and Add-Ins`, find `ACDC4Robot` under
 `Add-Ins -> My Add-Ins`, and click `Run`.
 
@@ -161,13 +157,13 @@ Click the command to begin exporting the active design.
 
 ## Usage
 
-### MJCF export in version 1.1.1
+### MJCF export
 
 The MJCF path runs a fail-closed assembly preflight before writing files,
 preserves repeated occurrence names, supports standard and as-built joints, and
-writes an `acdc4robot-export-report.json` provenance report. Version 1.1.1 also
-reports grounded endpoints, missing joint origins, and unsupported joint types
-with corrective messages instead of secondary Python failures. See the
+writes an `acdc4robot-export-report.json` provenance report. It reports
+grounded endpoints, missing joint origins, and unsupported joint types with
+corrective messages. See the
 [MJCF export guide](docs/MJCF_EXPORT.md) for the supported assembly structure,
 verification status, and the deliberate boundary between CAD export and
 application-specific actuator/contact modeling.
@@ -181,27 +177,26 @@ run in a separate Python environment, outside Fusion.
 
 ### User-interface language
 
-The v1.2.0 development candidate follows Fusion's user-interface language and
+Version 1.2.0 follows Fusion's user-interface language and
 supports English and Simplified Chinese. Export-format and simulator choices
 remain stable technical values (`URDF`, `SDFormat`, `MJCF`, `URDF+`, `Gazebo`,
 `PyBullet`, and `MuJoCo`) regardless of the displayed language. Unsupported
 languages fall back to English. The machine-readable
-`acdc4robot-export-report.json` remains English so reports are reproducible and
-can be compared across computers; only user-facing labels and messages are
-localized.
+`acdc4robot-export-report.json` uses English independently of the UI language
+so reports can be compared across computers.
 
 ### Format and target choices
 
-| Export format | Target selection used by the Add-In | v1.1.1 status |
+| Export format | Target selection used by the Add-In | v1.2.0 validation |
 | --- | --- | --- |
-| URDF | Gazebo, PyBullet, or MuJoCo | Available; not revalidated in the v1.1.1 regression suite |
-| SDFormat | Gazebo or PyBullet | Available; not revalidated in the v1.1.1 regression suite |
-| MJCF | MuJoCo | Current regression-tested path |
+| URDF | Gazebo, PyBullet, or MuJoCo | Nested rigid-subtree export checked in Fusion on macOS. Both writers' fixtures checked for Isaac Sim 6.2 asset conversion. |
+| SDFormat | Gazebo or PyBullet | Export available. The examples below document earlier Gazebo workflows. |
+| MJCF | MuJoCo | Flat export checked in Fusion on macOS and compiled in MuJoCo 3.12.0. |
 | URDF+ | Target selection is not used | Experimental |
 
 An incompatible format/target selection is rejected with a Fusion message.
 
-### Prepare a design for MJCF 1.1.1
+### Prepare a design for MJCF
 
 The MJCF exporter reads Fusion's internal centimetre-based API values and
 converts model quantities to SI units; the document's display unit does not
@@ -209,8 +204,8 @@ need to be metres. Parametric and direct-modeling documents are both accepted,
 so disabling design history is not a prerequisite. Running the exporter on a
 copy remains good practice when preparing or restructuring an assembly.
 
-- Use a flat top-level occurrence structure. Each visible occurrence must
-  contain solid BRep geometry; nested occurrences, surface-only components,
+- Use a flat top-level occurrence structure with visible solid BRep geometry
+  on each exported link. Nested occurrences, visible surface BRep bodies,
   and mesh-only components fail the MJCF preflight.
 - Connect the visible occurrences as one tree with rigid, revolute, or slider
   joints. A joint cannot connect directly to Fusion root/ground; represent the
@@ -218,12 +213,11 @@ copy remains good practice when preparing or restructuring an assembly.
 - Give occurrences and joints unique names. Moving joints require a valid
   Fusion joint origin.
 - For a self-contained design, use `Break Link` to make an *external component*
-  internal. MJCF 1.1.1 can export referenced occurrences, but records a warning
-  because their source revisions must be frozen for reproducibility.
+  internal. MJCF can export referenced occurrences and records a warning.
+  Freeze the source revisions for reproducibility.
 ![Break Link](./pictures/BreakLink.gif)
-- Repeated occurrences are supported by MJCF 1.1.1 and receive distinct export
-  names. Other export formats have not been revalidated for this behavior; use
-  `Make Independent` if you encounter a format-specific problem.
+- MJCF gives repeated occurrences distinct export names. Use `Make Independent`
+  if you need to edit a repeated component separately.
 ![Make Independent](./pictures/MakeIndependent.gif)
 - Make sure all components are named with alphanumeric characters, underscores
   `_`, or hyphens `-`. Other characters may cause compatibility problems.
@@ -235,7 +229,7 @@ copy remains good practice when preparing or restructuring an assembly.
 1. Open the prepared design in Fusion's Design workspace and click
    `ACDC4Robot`.
 2. Select a description format and target environment. For the validated
-   v1.1.1 path, select `MJCF` and `MuJoCo`.
+   flat assembly workflow, select `MJCF` and `MuJoCo`.
 3. Choose a dedicated parent output folder. ACDC4Robot creates or reuses a
    sanitized document-name subfolder, so use a clean destination to avoid
    mixing files from an earlier export.
@@ -251,11 +245,9 @@ copy remains good practice when preparing or restructuring an assembly.
 
 ## Tested Examples
 
-The examples below document earlier URDF/SDF workflows. They have not been
-revalidated as part of the v1.1.1 MJCF regression suite and should be tested in
-the current target simulator before use. The SDF closed-chain example does not
-imply MJCF closed-chain support; the v1.1.1 MJCF preflight requires one
-connected tree.
+The examples below document earlier URDF and SDF workflows. Test them in your
+current target simulator before use. The closed-chain example uses SDF. MJCF
+preflight requires one connected tree.
 
 ### Closed Chain Linkages
 - Historical Gazebo test showing an SDFormat closed-chain mechanism
@@ -276,8 +268,8 @@ The companion repository contains reusable Fusion 360 robot models intended to
 reduce repeated assembly work and support exporter examples. Contributions of
 well-documented models, source revisions, and validated exports are welcome.
 
-The v1.2.0 development add-in has a **Browse Robot Library** link in the export
-dialog that opens the current catalog in your browser.
+In v1.2.0, use **Browse Robot Library** in the export dialog to open the
+current catalog in your browser.
 
 - [Fusion model catalog](RobotLibrary.md)
 - [Simplified MuJoCo Menagerie Fusion models](https://github.com/ACDC4Robot/RobotLibrary/tree/main/FusionModels/Menagerie)
