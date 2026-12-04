@@ -4,6 +4,8 @@
 
 ### Added
 
+- **Browse Robot Library** in the export dialog opens the
+  [Fusion model catalog](RobotLibrary.md) in the default browser.
 - Simplified Chinese localization for the command panel, selection prompts,
   completion dialogs, actionable export errors, and the MJCF preflight summary.
 - Locale-aware option labels that always map back to stable technical values

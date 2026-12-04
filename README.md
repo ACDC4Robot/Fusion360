@@ -275,8 +275,12 @@ connected tree.
 The companion repository contains reusable Fusion 360 robot models intended to
 reduce repeated assembly work and support exporter examples. Contributions of
 well-documented models, source revisions, and validated exports are welcome.
-The [legacy in-repository index](RobotLibrary.md) is retained for historical
-context.
+
+The v1.2.0 development add-in has a **Browse Robot Library** link in the export
+dialog that opens the current catalog in your browser.
+
+- [Fusion model catalog](RobotLibrary.md)
+- [Simplified MuJoCo Menagerie Fusion models](https://github.com/ACDC4Robot/RobotLibrary/tree/main/FusionModels/Menagerie)
 
 ## Citation
 

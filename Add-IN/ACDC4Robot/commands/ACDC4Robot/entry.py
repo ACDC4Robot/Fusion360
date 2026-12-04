@@ -13,6 +13,7 @@ ui = app.userInterface
 CMD_ID = f'{config.COMPANY_NAME}_{config.ADDIN_NAME}_ACDC4Robot'
 CMD_NAME = 'ACDC4Robot'
 CMD_Description = i18n.translate('command_description')
+ROBOT_LIBRARY_URL = 'https://github.com/ACDC4Robot/Fusion360/blob/main/RobotLibrary.md'
 
 # Specify that the command will be promoted to the panel.
 IS_PROMOTED = True
@@ -104,6 +105,10 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
     sdf_author_input.isVisible = False
     sdf_description_input = inputs.addTextBoxCommandInput("SDF_Description", i18n.translate("description"), i18n.translate("description_placeholder"), 3, False)
     sdf_description_input.isVisible = False
+
+    library_link = inputs.addTextBoxCommandInput('robot_library_link', '', '', 1, True)
+    library_link.formattedText = f'<a href="{ROBOT_LIBRARY_URL}">{i18n.translate("browse_robot_library")}</a>'
+    library_link.isFullWidth = True
 
     # # https://help.autodesk.com/view/fusion360/ENU/?contextId=CommandInputs
     # inputs = args.command.commandInputs
