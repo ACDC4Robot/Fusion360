@@ -34,8 +34,8 @@ provides reusable Fusion 360 robot models for design, simulation, and learning.
 - **ACDC4Robot v1.2.1 is the current supported GitHub release.** Download the
   installable add-in and checksum from the
   [v1.2.1 release page](https://github.com/ACDC4Robot/Fusion360/releases/tag/v1.2.1).
-- v1.2.1 updates **Browse Robot Library** to open the homepage with all 33
-  models, previews, and Fusion downloads. [RobotLibrary](https://github.com/ACDC4Robot/RobotLibrary)
+- v1.2.1 updates **Browse Robot Library** to open the current gallery of model
+  previews and Fusion downloads. [RobotLibrary](https://github.com/ACDC4Robot/RobotLibrary)
 - v1.2.0 adds Simplified Chinese UI localization and a **Browse Robot Library**
   link in the export dialog. See the [changelog](CHANGELOG.md) for release
   details, validation, and attribution.
@@ -260,6 +260,9 @@ preflight requires one connected tree.
 ![Test UR5e manipulator](./pictures/UR5e-Test.png)
 
 ### Robot Gripper: Robotiq-2F85-Gripper
+The current Fusion archive was verified to preserve both finger loops in an
+SDFormat export targeting Gazebo. [Robotiq 2F-85 export guide](https://github.com/ACDC4Robot/RobotLibrary/blob/main/FusionModels/Gripper/Robotiq_2F85.md)
+
 - Historical Robotiq 2F-85 gripper test in Gazebo
 ![Test Robotiq-2F85 Gripper](./pictures/Robotiq-Gripper-Test.png)
 
